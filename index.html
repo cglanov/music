@@ -6,14 +6,17 @@
   <title>MP3 Player</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-hover: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --border: #334155;
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --border: #dbe3ee;
+      --danger: #dc2626;
     }
 
     * {
@@ -30,226 +33,341 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 20px;
+      padding: 24px;
     }
 
     .player {
       width: 100%;
-      max-width: 480px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      max-width: 1120px;
+      min-height: 580px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+
+    /* Left Half: Song List */
+    .playlist-panel {
+      background: var(--surface-alt);
+      border-right: 2px solid var(--border);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .playlist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .playlist-heading {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .selected-count {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .playlist {
+      list-style: none;
+      flex: 1;
+      max-height: 490px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .playlist li {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.06s ease;
+    }
+
+    .playlist li:hover {
+      background: var(--surface-hover);
+      border-color: #b8c7dc;
+    }
+
+    .playlist li.current {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .playlist li.unchecked .track-meta {
+      opacity: 0.48;
+    }
+
+    .track-checkbox {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .track-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .playlist-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .playlist-artist {
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Right Half: Controls */
+    .controls-panel {
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 26px;
+      background: var(--surface);
     }
 
     .now-playing {
       text-align: center;
-      margin-bottom: 20px;
     }
 
     .track-counter {
-      font-size: 0.8rem;
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--muted);
-      margin-bottom: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
     }
 
     .track-title {
-      font-size: 1.4rem;
-      font-weight: 700;
-      margin-bottom: 4px;
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 6px;
       word-break: break-word;
+      color: var(--text);
     }
 
     .track-artist {
-      font-size: 1rem;
+      font-size: 1.1rem;
+      font-weight: 600;
       color: var(--accent);
       word-break: break-word;
     }
 
     .progress-section {
-      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .time-row {
       display: flex;
       justify-content: space-between;
-      font-size: 0.8rem;
+      font-size: 0.88rem;
+      font-weight: 600;
       color: var(--muted);
-      margin-top: 6px;
       font-variant-numeric: tabular-nums;
     }
 
     input[type="range"] {
       width: 100%;
+      height: 8px;
       accent-color: var(--accent);
       cursor: pointer;
     }
 
+    /* Chunky Transport Buttons */
     .controls {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
     }
 
     button {
-      background: var(--bg);
+      background: var(--surface-alt);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      font-size: 1.1rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+      box-shadow: 0 3px 0 var(--border);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.06s ease, box-shadow 0.06s ease;
     }
 
     button:hover:not(:disabled) {
-      background: var(--card-hover);
+      background: var(--surface-hover);
       border-color: var(--accent);
     }
 
     button:active:not(:disabled) {
-      transform: scale(0.97);
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border);
     }
 
     button:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+      box-shadow: none;
     }
 
     button.active {
       background: var(--accent);
-      color: #0f172a;
+      color: #ffffff;
       border-color: var(--accent);
+      box-shadow: 0 4px 0 var(--accent-hover);
     }
 
+    button.active:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    /* Chunky Volume Controls */
     .volume-section {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 12px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 20px;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
+      border-radius: 16px;
     }
 
     .volume-btn {
-      padding: 6px 10px;
-      font-size: 0.85rem;
-      min-width: 38px;
+      padding: 10px 14px;
+      font-size: 1.05rem;
+      min-width: 48px;
+      border-radius: 12px;
+      background: var(--surface);
     }
 
     .volume-value {
-      font-size: 0.85rem;
+      font-size: 0.92rem;
+      font-weight: 700;
       color: var(--muted);
-      min-width: 40px;
+      min-width: 46px;
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
 
     .status {
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 600;
       color: var(--muted);
-      margin-bottom: 12px;
-      min-height: 1.2em;
+      min-height: 1.3em;
     }
 
     .status.error {
-      color: #f87171;
+      color: var(--danger);
     }
 
-    .playlist-header {
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
+    @media (max-width: 820px) {
+      .player {
+        grid-template-columns: 1fr;
+      }
 
-    .playlist {
-      list-style: none;
-      max-height: 220px;
-      overflow-y: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg);
-    }
+      .playlist-panel {
+        border-right: none;
+        border-bottom: 2px solid var(--border);
+      }
 
-    .playlist li {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      transition: background 0.15s ease;
-    }
-
-    .playlist li:last-child {
-      border-bottom: none;
-    }
-
-    .playlist li:hover {
-      background: var(--card-hover);
-    }
-
-    .playlist li.current {
-      background: rgba(56, 189, 248, 0.16);
-      border-left: 3px solid var(--accent);
-    }
-
-    .playlist-title {
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
-
-    .playlist-artist {
-      font-size: 0.8rem;
-      color: var(--muted);
+      .playlist {
+        max-height: 280px;
+      }
     }
   </style>
 </head>
 <body>
   <main class="player">
-    <section class="now-playing">
-      <div class="track-counter" id="trackCounter">Loading tracks...</div>
-      <h1 class="track-title" id="trackTitle">—</h1>
-      <p class="track-artist" id="trackArtist">—</p>
-    </section>
-
-    <section class="progress-section">
-      <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" aria-label="Seek track position" disabled />
-      <div class="time-row">
-        <span id="currentTime">0:00</span>
-        <span id="duration">0:00</span>
+    <!-- Left Half: Song List -->
+    <section class="playlist-panel" aria-label="Song list">
+      <div class="playlist-header">
+        <span class="playlist-heading">Songs</span>
+        <span class="selected-count" id="selectedCount">0 selected</span>
       </div>
+      <ul class="playlist" id="playlist"></ul>
     </section>
 
-    <section class="controls">
-      <button id="prevBtn" type="button" disabled>⏮ Prev</button>
-      <button id="playBtn" type="button" disabled>▶ Play</button>
-      <button id="pauseBtn" type="button" disabled>⏸ Pause</button>
-      <button id="nextBtn" type="button" disabled>Next ⏭</button>
+    <!-- Right Half: Player Controls -->
+    <section class="controls-panel" aria-label="Playback controls">
+      <div class="now-playing">
+        <div class="track-counter" id="trackCounter">Loading tracks...</div>
+        <h1 class="track-title" id="trackTitle">—</h1>
+        <p class="track-artist" id="trackArtist">—</p>
+      </div>
+
+      <div class="progress-section">
+        <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" aria-label="Seek track position" disabled />
+        <div class="time-row">
+          <span id="currentTime">0:00</span>
+          <span id="duration">0:00</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="playBtn" type="button" disabled>▶ Play</button>
+        <button id="pauseBtn" type="button" disabled>⏸ Pause</button>
+        <button id="prevBtn" type="button" disabled>⏮ Prev</button>
+        <button id="nextBtn" type="button" disabled>Next ⏭</button>
+      </div>
+
+      <div class="volume-section" aria-label="Volume controls">
+        <button id="muteBtn" class="volume-btn" type="button" title="Mute / Unmute">🔊</button>
+        <button id="volDownBtn" class="volume-btn" type="button" title="Decrease volume">−</button>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.8" aria-label="Volume" />
+        <button id="volUpBtn" class="volume-btn" type="button" title="Increase volume">+</button>
+        <span class="volume-value" id="volumeValue">80%</span>
+      </div>
+
+      <div class="status" id="statusMessage"></div>
     </section>
-
-    <section class="volume-section" aria-label="Volume controls">
-      <button id="muteBtn" class="volume-btn" type="button" title="Mute / Unmute">🔊</button>
-      <button id="volDownBtn" class="volume-btn" type="button" title="Decrease volume">−</button>
-      <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.8" aria-label="Volume" />
-      <button id="volUpBtn" class="volume-btn" type="button" title="Increase volume">+</button>
-      <span class="volume-value" id="volumeValue">80%</span>
-    </section>
-
-    <div class="status" id="statusMessage"></div>
-
-    <div class="playlist-header">Playlist</div>
-    <ul class="playlist" id="playlist"></ul>
 
     <audio id="audio" preload="metadata"></audio>
   </main>
@@ -273,6 +391,8 @@
     };
     // =========================================================================
 
+    const STORAGE_KEY = "mp3_player_checked_tracks_v1";
+
     const audio = document.getElementById("audio");
     const trackCounter = document.getElementById("trackCounter");
     const trackTitle = document.getElementById("trackTitle");
@@ -291,10 +411,46 @@
     const volumeValue = document.getElementById("volumeValue");
     const statusMessage = document.getElementById("statusMessage");
     const playlistEl = document.getElementById("playlist");
+    const selectedCountEl = document.getElementById("selectedCount");
 
     let tracks = [];
     let currentIndex = 0;
     let lastVolumeBeforeMute = 0.8;
+    let savedCheckedStates = loadSavedCheckedStates();
+
+    // Canonical key based on title + artist so order changes or new tracks never break saved state
+    function getTrackStorageKey(track) {
+      return `${track.artist.trim().toLowerCase()}::${track.title.trim().toLowerCase()}`;
+    }
+
+    function loadSavedCheckedStates() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCheckedStates() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedCheckedStates));
+      } catch {
+        // Ignore storage errors (e.g., private browsing quota)
+      }
+    }
+
+    // Fisher-Yates shuffle so song order randomizes on every startup
+    function shuffleArray(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
 
     // Encode each path segment so spaces, #, ?, and % in filenames load properly
     function encodePath(path) {
@@ -331,6 +487,11 @@
       statusMessage.classList.toggle("error", isError);
     }
 
+    function updateSelectedCount() {
+      const checkedTotal = tracks.filter((t) => t.checked).length;
+      selectedCountEl.textContent = `${checkedTotal} of ${tracks.length} checked`;
+    }
+
     function updatePlayPauseUI() {
       const isPlaying = !audio.paused && !audio.ended;
       playBtn.classList.toggle("active", isPlaying);
@@ -351,18 +512,63 @@
       muteBtn.textContent = clamped === 0 ? "🔇" : clamped < 0.5 ? "🔉" : "🔊";
     }
 
+    // Find the next (or previous) checked track index, wrapping around the shuffled list
+    function getNextCheckedIndex(startIndex, direction = 1) {
+      if (tracks.length === 0) return -1;
+
+      for (let step = 1; step <= tracks.length; step++) {
+        const candidate = (startIndex + step * direction + tracks.length) % tracks.length;
+        if (tracks[candidate].checked) {
+          return candidate;
+        }
+      }
+
+      return -1;
+    }
+
     function renderPlaylist() {
       playlistEl.innerHTML = "";
+
       tracks.forEach((track, index) => {
         const li = document.createElement("li");
         if (index === currentIndex) li.classList.add("current");
+        if (!track.checked) li.classList.add("unchecked");
 
-        li.innerHTML = `
-          <span class="playlist-title"></span>
-          <span class="playlist-artist"></span>
-        `;
-        li.querySelector(".playlist-title").textContent = track.title;
-        li.querySelector(".playlist-artist").textContent = track.artist;
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "track-checkbox";
+        checkbox.checked = track.checked;
+        checkbox.setAttribute("aria-label", `Include ${track.title} by ${track.artist}`);
+
+        checkbox.addEventListener("click", (e) => {
+          e.stopPropagation();
+        });
+
+        checkbox.addEventListener("change", () => {
+          track.checked = checkbox.checked;
+          savedCheckedStates[getTrackStorageKey(track)] = track.checked;
+          saveCheckedStates();
+
+          li.classList.toggle("unchecked", !track.checked);
+          updateSelectedCount();
+        });
+
+        const meta = document.createElement("div");
+        meta.className = "track-meta";
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "playlist-title";
+        titleSpan.textContent = track.title;
+
+        const artistSpan = document.createElement("span");
+        artistSpan.className = "playlist-artist";
+        artistSpan.textContent = track.artist;
+
+        meta.appendChild(titleSpan);
+        meta.appendChild(artistSpan);
+
+        li.appendChild(checkbox);
+        li.appendChild(meta);
 
         li.addEventListener("click", () => {
           loadTrack(index, true);
@@ -370,6 +576,8 @@
 
         playlistEl.appendChild(li);
       });
+
+      updateSelectedCount();
     }
 
     function loadTrack(index, autoPlay = false) {
@@ -432,7 +640,6 @@
 
       return files
         .filter((file) => file.type === "file" && /\.mp3$/i.test(file.name))
-        .sort((a, b) => a.name.localeCompare(b.name))
         .map((file) => ({
           ...parseTrackFilename(file.name),
           src: encodePath(file.path)
@@ -454,15 +661,27 @@
       setVolume(0.8);
 
       try {
-        tracks = CONFIG.manualTracks.length > 0
+        const rawTracks = CONFIG.manualTracks.length > 0
           ? buildManualTracks()
           : await fetchTracksFromGitHub();
 
-        if (tracks.length === 0) {
+        if (rawTracks.length === 0) {
           trackCounter.textContent = "No MP3 files found";
           setStatus(`Add .mp3 files to your "${CONFIG.musicFolder || "root"}" folder.`, true);
           return;
         }
+
+        // Restore checked state by title/artist combo (defaults to true for any new tracks)
+        const hydratedTracks = rawTracks.map((track) => {
+          const key = getTrackStorageKey(track);
+          const isChecked = Object.prototype.hasOwnProperty.call(savedCheckedStates, key)
+            ? Boolean(savedCheckedStates[key])
+            : true;
+          return { ...track, checked: isChecked };
+        });
+
+        // Shuffle song order every time the program starts
+        tracks = shuffleArray(hydratedTracks);
 
         prevBtn.disabled = false;
         playBtn.disabled = false;
@@ -470,7 +689,9 @@
         nextBtn.disabled = false;
         seekBar.disabled = false;
 
-        loadTrack(0, false);
+        // Start on the first checked song if one is available
+        const firstCheckedIndex = tracks.findIndex((t) => t.checked);
+        loadTrack(firstCheckedIndex !== -1 ? firstCheckedIndex : 0, false);
       } catch (error) {
         trackCounter.textContent = "Unable to load tracks";
         setStatus(error.message, true);
@@ -479,6 +700,19 @@
 
     // Transport controls
     playBtn.addEventListener("click", () => {
+      if (tracks.length === 0) return;
+
+      // If current track is unchecked, jump to the next checked track
+      if (!tracks[currentIndex].checked) {
+        const nextChecked = getNextCheckedIndex(currentIndex, 1);
+        if (nextChecked === -1) {
+          setStatus("No songs checked. Check at least one song to play.", true);
+          return;
+        }
+        loadTrack(nextChecked, true);
+        return;
+      }
+
       audio.play().catch((err) => setStatus(`Playback error: ${err.message}`, true));
     });
 
@@ -487,13 +721,23 @@
     });
 
     prevBtn.addEventListener("click", () => {
+      const prevChecked = getNextCheckedIndex(currentIndex, -1);
+      if (prevChecked === -1) {
+        setStatus("No songs checked. Check at least one song to play.", true);
+        return;
+      }
       const wasPlaying = !audio.paused;
-      loadTrack(currentIndex - 1, wasPlaying);
+      loadTrack(prevChecked, wasPlaying);
     });
 
     nextBtn.addEventListener("click", () => {
+      const nextChecked = getNextCheckedIndex(currentIndex, 1);
+      if (nextChecked === -1) {
+        setStatus("No songs checked. Check at least one song to play.", true);
+        return;
+      }
       const wasPlaying = !audio.paused;
-      loadTrack(currentIndex + 1, wasPlaying);
+      loadTrack(nextChecked, wasPlaying);
     });
 
     // Volume controls
@@ -536,9 +780,15 @@
     audio.addEventListener("play", updatePlayPauseUI);
     audio.addEventListener("pause", updatePlayPauseUI);
 
-    // Automatically advance to the next track when the current one ends
+    // Automatically advance to the next checked track when the current one ends
     audio.addEventListener("ended", () => {
-      loadTrack(currentIndex + 1, true);
+      const nextChecked = getNextCheckedIndex(currentIndex, 1);
+      if (nextChecked === -1) {
+        updatePlayPauseUI();
+        setStatus("Finished playing — no songs are currently checked.");
+        return;
+      }
+      loadTrack(nextChecked, true);
     });
 
     audio.addEventListener("error", () => {
