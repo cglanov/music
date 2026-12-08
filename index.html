@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MP3 Player</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .player {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .now-playing {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .track-counter {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .track-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .track-artist {
+      font-size: 1rem;
+      color: var(--accent);
+      word-break: break-word;
+    }
+
+    .progress-section {
+      margin-bottom: 20px;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .volume-section {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .volume-btn {
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      min-width: 38px;
+    }
+
+    .volume-value {
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-width: 40px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      min-height: 1.2em;
+    }
+
+    .status.error {
+      color: #f87171;
+    }
+
+    .playlist-header {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .playlist {
+      list-style: none;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+    }
+
+    .playlist li {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background 0.15s ease;
+    }
+
+    .playlist li:last-child {
+      border-bottom: none;
+    }
+
+    .playlist li:hover {
+      background: var(--card-hover);
+    }
+
+    .playlist li.current {
+      background: rgba(56, 189, 248, 0.16);
+      border-left: 3px solid var(--accent);
+    }
+
+    .playlist-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .playlist-artist {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="player">
+    <section class="now-playing">
+      <div class="track-counter" id="trackCounter">Loading tracks...</div>
+      <h1 class="track-title" id="trackTitle">—</h1>
+      <p class="track-artist" id="trackArtist">—</p>
+    </section>
+
+    <section class="progress-section">
+      <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" aria-label="Seek track position" disabled />
+      <div class="time-row">
+        <span id="currentTime">0:00</span>
+        <span id="duration">0:00</span>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button id="prevBtn" type="button" disabled>⏮ Prev</button>
+      <button id="playBtn" type="button" disabled>▶ Play</button>
+      <button id="pauseBtn" type="button" disabled>⏸ Pause</button>
+      <button id="nextBtn" type="button" disabled>Next ⏭</button>
+    </section>
+
+    <section class="volume-section" aria-label="Volume controls">
+      <button id="muteBtn" class="volume-btn" type="button" title="Mute / Unmute">🔊</button>
+      <button id="volDownBtn" class="volume-btn" type="button" title="Decrease volume">−</button>
+      <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.8" aria-label="Volume" />
+      <button id="volUpBtn" class="volume-btn" type="button" title="Increase volume">+</button>
+      <span class="volume-value" id="volumeValue">80%</span>
+    </section>
+
+    <div class="status" id="statusMessage"></div>
+
+    <div class="playlist-header">Playlist</div>
+    <ul class="playlist" id="playlist"></ul>
+
+    <audio id="audio" preload="metadata"></audio>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION
+    // =========================================================================
+    const CONFIG = {
+      // Folder in your repo containing .mp3 files ("" for the repository root, or e.g. "music")
+      musicFolder: "music",
+
+      // Optional: Leave blank to auto-detect on *.github.io.
+      // Fill these in if you use a custom domain or want to test locally via GitHub API.
+      githubUser: "",
+      githubRepo: "",
+
+      // Optional: List filenames manually to skip the GitHub API completely.
+      // Example: ["Daft Punk - One More Time.mp3", "Radiohead - Creep.mp3"]
+      manualTracks: []
+    };
+    // =========================================================================
+
+    const audio = document.getElementById("audio");
+    const trackCounter = document.getElementById("trackCounter");
+    const trackTitle = document.getElementById("trackTitle");
+    const trackArtist = document.getElementById("trackArtist");
+    const seekBar = document.getElementById("seekBar");
+    const currentTimeEl = document.getElementById("currentTime");
+    const durationEl = document.getElementById("duration");
+    const prevBtn = document.getElementById("prevBtn");
+    const playBtn = document.getElementById("playBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const muteBtn = document.getElementById("muteBtn");
+    const volDownBtn = document.getElementById("volDownBtn");
+    const volUpBtn = document.getElementById("volUpBtn");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const volumeValue = document.getElementById("volumeValue");
+    const statusMessage = document.getElementById("statusMessage");
+    const playlistEl = document.getElementById("playlist");
+
+    let tracks = [];
+    let currentIndex = 0;
+    let lastVolumeBeforeMute = 0.8;
+
+    // Encode each path segment so spaces, #, ?, and % in filenames load properly
+    function encodePath(path) {
+      return path.split("/").map(encodeURIComponent).join("/");
+    }
+
+    // Split "Artist - Track Title.mp3" into { artist, title }
+    function parseTrackFilename(filePath) {
+      const filename = filePath.split("/").pop().replace(/\.mp3$/i, "");
+      const sepIndex = filename.indexOf(" - ");
+
+      if (sepIndex !== -1) {
+        return {
+          artist: filename.slice(0, sepIndex).trim(),
+          title: filename.slice(sepIndex + 3).trim()
+        };
+      }
+
+      return {
+        artist: "Unknown Artist",
+        title: filename.trim()
+      };
+    }
+
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs.toString().padStart(2, "0")}`;
+    }
+
+    function setStatus(message, isError = false) {
+      statusMessage.textContent = message;
+      statusMessage.classList.toggle("error", isError);
+    }
+
+    function updatePlayPauseUI() {
+      const isPlaying = !audio.paused && !audio.ended;
+      playBtn.classList.toggle("active", isPlaying);
+      pauseBtn.classList.toggle("active", !isPlaying && tracks.length > 0);
+    }
+
+    function setVolume(value) {
+      const clamped = Math.max(0, Math.min(1, Number(value)));
+      audio.volume = clamped;
+      audio.muted = clamped === 0;
+      volumeSlider.value = clamped;
+      volumeValue.textContent = `${Math.round(clamped * 100)}%`;
+
+      if (clamped > 0) {
+        lastVolumeBeforeMute = clamped;
+      }
+
+      muteBtn.textContent = clamped === 0 ? "🔇" : clamped < 0.5 ? "🔉" : "🔊";
+    }
+
+    function renderPlaylist() {
+      playlistEl.innerHTML = "";
+      tracks.forEach((track, index) => {
+        const li = document.createElement("li");
+        if (index === currentIndex) li.classList.add("current");
+
+        li.innerHTML = `
+          <span class="playlist-title"></span>
+          <span class="playlist-artist"></span>
+        `;
+        li.querySelector(".playlist-title").textContent = track.title;
+        li.querySelector(".playlist-artist").textContent = track.artist;
+
+        li.addEventListener("click", () => {
+          loadTrack(index, true);
+        });
+
+        playlistEl.appendChild(li);
+      });
+    }
+
+    function loadTrack(index, autoPlay = false) {
+      if (tracks.length === 0) return;
+
+      currentIndex = (index + tracks.length) % tracks.length;
+      const track = tracks[currentIndex];
+
+      audio.src = track.src;
+      trackTitle.textContent = track.title;
+      trackArtist.textContent = track.artist;
+      trackCounter.textContent = `Track ${currentIndex + 1} of ${tracks.length}`;
+      seekBar.value = 0;
+      currentTimeEl.textContent = "0:00";
+      durationEl.textContent = "0:00";
+      setStatus("");
+
+      renderPlaylist();
+
+      if (autoPlay) {
+        audio.play().catch((err) => {
+          setStatus(`Could not start playback: ${err.message}`, true);
+        });
+      } else {
+        updatePlayPauseUI();
+      }
+    }
+
+    async function fetchTracksFromGitHub() {
+      const host = window.location.hostname;
+      const pathParts = window.location.pathname.split("/").filter(Boolean);
+
+      let owner = CONFIG.githubUser;
+      let repo = CONFIG.githubRepo;
+
+      if (!owner && host.endsWith(".github.io")) {
+        owner = host.replace(".github.io", "");
+        const firstSegment = pathParts[0] && !pathParts[0].includes(".") ? pathParts[0] : "";
+        repo = repo || firstSegment || host;
+      }
+
+      if (!owner || !repo) {
+        throw new Error(
+          "Could not auto-detect GitHub repository. Host on GitHub Pages, or set githubUser/githubRepo or manualTracks in CONFIG."
+        );
+      }
+
+      const folder = CONFIG.musicFolder.replace(/^\/+|\/+$/g, "");
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${folder}`;
+      const response = await fetch(apiUrl);
+
+      if (!response.ok) {
+        throw new Error(`GitHub API error (${response.status}): Make sure the "${folder || "/"}" folder exists and the repo is public.`);
+      }
+
+      const files = await response.json();
+      if (!Array.isArray(files)) {
+        throw new Error("Expected a folder of MP3 files from GitHub.");
+      }
+
+      return files
+        .filter((file) => file.type === "file" && /\.mp3$/i.test(file.name))
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((file) => ({
+          ...parseTrackFilename(file.name),
+          src: encodePath(file.path)
+        }));
+    }
+
+    function buildManualTracks() {
+      const folder = CONFIG.musicFolder.replace(/^\/+|\/+$/g, "");
+      return CONFIG.manualTracks.map((filename) => {
+        const fullPath = folder && !filename.includes("/") ? `${folder}/${filename}` : filename;
+        return {
+          ...parseTrackFilename(filename),
+          src: encodePath(fullPath)
+        };
+      });
+    }
+
+    async function init() {
+      setVolume(0.8);
+
+      try {
+        tracks = CONFIG.manualTracks.length > 0
+          ? buildManualTracks()
+          : await fetchTracksFromGitHub();
+
+        if (tracks.length === 0) {
+          trackCounter.textContent = "No MP3 files found";
+          setStatus(`Add .mp3 files to your "${CONFIG.musicFolder || "root"}" folder.`, true);
+          return;
+        }
+
+        prevBtn.disabled = false;
+        playBtn.disabled = false;
+        pauseBtn.disabled = false;
+        nextBtn.disabled = false;
+        seekBar.disabled = false;
+
+        loadTrack(0, false);
+      } catch (error) {
+        trackCounter.textContent = "Unable to load tracks";
+        setStatus(error.message, true);
+      }
+    }
+
+    // Transport controls
+    playBtn.addEventListener("click", () => {
+      audio.play().catch((err) => setStatus(`Playback error: ${err.message}`, true));
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      audio.pause();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      const wasPlaying = !audio.paused;
+      loadTrack(currentIndex - 1, wasPlaying);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      const wasPlaying = !audio.paused;
+      loadTrack(currentIndex + 1, wasPlaying);
+    });
+
+    // Volume controls
+    volumeSlider.addEventListener("input", (e) => setVolume(e.target.value));
+
+    volDownBtn.addEventListener("click", () => {
+      setVolume(Math.round((audio.volume - 0.1) * 100) / 100);
+    });
+
+    volUpBtn.addEventListener("click", () => {
+      setVolume(Math.round((audio.volume + 0.1) * 100) / 100);
+    });
+
+    muteBtn.addEventListener("click", () => {
+      if (audio.volume > 0) {
+        setVolume(0);
+      } else {
+        setVolume(lastVolumeBeforeMute || 0.8);
+      }
+    });
+
+    // Seek bar and audio events
+    seekBar.addEventListener("input", () => {
+      if (Number.isFinite(audio.duration)) {
+        audio.currentTime = (seekBar.value / 100) * audio.duration;
+      }
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+      durationEl.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      currentTimeEl.textContent = formatTime(audio.currentTime);
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        seekBar.value = (audio.currentTime / audio.duration) * 100;
+      }
+    });
+
+    audio.addEventListener("play", updatePlayPauseUI);
+    audio.addEventListener("pause", updatePlayPauseUI);
+
+    // Automatically advance to the next track when the current one ends
+    audio.addEventListener("ended", () => {
+      loadTrack(currentIndex + 1, true);
+    });
+
+    audio.addEventListener("error", () => {
+      setStatus("Failed to load this MP3 file.", true);
+    });
+
+    init();
+  </script>
+</body>
+</html>
